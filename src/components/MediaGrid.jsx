@@ -19,7 +19,7 @@ const MediaGrid = () => {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center h-64 font-mono text-neutral-500 animate-pulse">
+            <div className="flex justify-center items-center h-64 font-mono text-neutral-500 motion-safe:animate-pulse">
                 LOADING_ASSETS...
             </div>
         );
@@ -48,17 +48,21 @@ const MediaGrid = () => {
                 {items.map((item, index) => {
                     const displayIndex = String(index + 1).padStart(3, '0');
                     return (
-                        <motion.div
+                        <motion.button
                             key={item.id}
+                            type="button"
+                            aria-label={`${item.type === 'video' ? 'Play video' : 'View project'}: ${item.title}`}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 }}
-                            className="group relative overflow-hidden border border-neutral-800 bg-neutral-900 cursor-pointer"
+                            className="group relative block w-full text-left overflow-hidden border border-neutral-800 bg-neutral-900 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                             onClick={() => handleItemClick(item)}
                         >
                             <div className="aspect-video w-full overflow-hidden">
                                 <img
                                     src={item.src}
+                                    srcSet={item.srcSet}
+                                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                                     alt={item.title}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-hover:grayscale-0 grayscale"
                                     loading={index < 6 ? 'eager' : 'lazy'}
@@ -74,7 +78,7 @@ const MediaGrid = () => {
                             <div className="absolute bottom-2 right-2 text-xs text-[var(--color-accent)] font-mono">
                                 {item.type.toUpperCase()} // {displayIndex}
                             </div>
-                        </motion.div>
+                        </motion.button>
                     );
                 })}
             </div>

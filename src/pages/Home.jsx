@@ -1,7 +1,6 @@
 import GlitchHeader from '../components/GlitchHeader'
 import MediaGrid from '../components/MediaGrid'
 import About from '../components/About'
-import HackedTitle from '../components/HackedTitle'
 import { motion } from 'framer-motion'
 
 const Home = () => {
@@ -34,7 +33,7 @@ const Home = () => {
                     Editor / Photographer
                 </motion.p>
 
-                <div className="absolute bottom-10 animate-bounce">
+                <div className="absolute bottom-10 motion-safe:animate-bounce">
                     <span className="text-xs font-mono text-neutral-600">SCROLL_DOWN</span>
                 </div>
             </section>

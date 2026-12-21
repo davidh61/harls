@@ -6,6 +6,15 @@ export const buildCloudinaryUrl = (resource, transforms = 'f_auto,q_auto', cloud
     return `https://res.cloudinary.com/${cloudName}/image/upload/${transformSegment}v${resource.version}/${resource.public_id}.${resource.format}`;
 };
 
+export const buildCloudinarySrcSet = (
+    resource,
+    widths = [600, 1200],
+    cloudName = CLOUDINARY_CLOUD_NAME
+) =>
+    widths
+        .map((width) => `${buildCloudinaryUrl(resource, `f_auto,q_auto,w_${width}`, cloudName)} ${width}w`)
+        .join(', ');
+
 export const slugify = (value = '') =>
     String(value)
         .toLowerCase()
@@ -79,6 +88,7 @@ export const normalizePortfolioItem = (resource, cloudName = CLOUDINARY_CLOUD_NA
         title,
         description: custom.description?.trim() || '',
         src: buildCloudinaryUrl(resource, 'f_auto,q_auto,w_1200', cloudName),
+        srcSet: buildCloudinarySrcSet(resource, [600, 1200], cloudName),
         videoSrc,
         projectTag,
         slug,

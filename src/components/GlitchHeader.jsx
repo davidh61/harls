@@ -1,7 +1,8 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 
 const GlitchHeader = ({ text = "sam harlow" }) => {
+    const prefersReducedMotion = useReducedMotion();
     const [isGlitching, setIsGlitching] = useState(false);
     const [glitchKeyframes, setGlitchKeyframes] = useState({
         x: [0], y: [0], skewX: [0],
@@ -10,7 +11,10 @@ const GlitchHeader = ({ text = "sam harlow" }) => {
     });
 
     useEffect(() => {
+        if (prefersReducedMotion) return undefined;
+
         let timeoutId;
+        let resetTimeoutId;
 
         const triggerGlitch = () => {
             const intensity = 50; // Base intensity
@@ -31,7 +35,7 @@ const GlitchHeader = ({ text = "sam harlow" }) => {
 
             setIsGlitching(true);
 
-            setTimeout(() => {
+            resetTimeoutId = setTimeout(() => {
                 setIsGlitching(false);
                 // Random delay between 0.5s and 3s for the next glitch
                 timeoutId = setTimeout(triggerGlitch, Math.random() * 2500 + 500);
@@ -41,8 +45,11 @@ const GlitchHeader = ({ text = "sam harlow" }) => {
         // Start the loop
         timeoutId = setTimeout(triggerGlitch, 2000);
 
-        return () => clearTimeout(timeoutId);
-    }, []);
+        return () => {
+            clearTimeout(timeoutId);
+            clearTimeout(resetTimeoutId);
+        };
+    }, [prefersReducedMotion]);
 
     return (
         <div className="relative inline-block text-6xl md:text-8xl font-black tracking-tighter select-none text-center">

@@ -69,7 +69,7 @@ const ProjectDetail = () => {
             </header>
 
             {loading && (
-                <div className="flex justify-center items-center h-64 font-mono text-neutral-500 animate-pulse">
+                <div className="flex justify-center items-center h-64 font-mono text-neutral-500 motion-safe:animate-pulse">
                     LOADING_ASSETS...
                 </div>
             )}
@@ -97,7 +97,7 @@ const ProjectDetail = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {images.map((img, index) => (
                     <motion.div
-                        key={img}
+                        key={img.src}
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, margin: '-50px' }}
@@ -105,7 +105,13 @@ const ProjectDetail = () => {
                         className={`relative overflow-hidden ${index % 4 === 0 || index % 4 === 3 ? 'md:col-span-2' : ''}`}
                     >
                         <img
-                            src={img}
+                            src={img.src}
+                            srcSet={img.srcSet}
+                            sizes={
+                                index % 4 === 0 || index % 4 === 3
+                                    ? '(min-width: 768px) 66vw, 100vw'
+                                    : '(min-width: 768px) 33vw, 100vw'
+                            }
                             alt={`${displayTitle} ${index + 1}`}
                             className="w-full h-auto"
                             loading={index < 4 ? 'eager' : 'lazy'}
