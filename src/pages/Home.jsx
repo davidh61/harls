@@ -65,7 +65,7 @@ const Home = () => {
                     </div>
                 </div>
                 <footer className="absolute bottom-4 text-xs font-mono text-neutral-800">
-                    © 2025 SAM HARLOW. ALL RIGHTS RESERVED.
+                    © {new Date().getFullYear()} SAM HARLOW. ALL RIGHTS RESERVED.
                 </footer>
             </section>
         </div>
