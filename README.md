@@ -1,16 +1,42 @@
-# React + Vite
+# Sam Harlow Portfolio (`samharlow.co.uk`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio site built with React 19, Vite 7, Tailwind CSS v3, Framer Motion, and Cloudinary.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start local Vite dev server |
+| `npm run build` | Build production bundle to `dist/` |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint across `**/*.{js,jsx}` |
+| `npm run deploy` | Build and deploy `dist/` to GitHub Pages |
 
-## React Compiler
+## Managing Media in Cloudinary
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+All homepage grid items (photo projects and video thumbnails) and project galleries are managed directly in the Cloudinary Media Library (`dxmcgwo5g`) using tags and **Contextual Metadata**.
 
-## Expanding the ESLint configuration
+> **Prerequisite:** In Cloudinary **Settings → Security → Restricted media types**, make sure **Resource list** is unchecked so `image/list/<tag>.json` is publicly readable.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Adding a Photo Project
+1. Upload the project's photos to Cloudinary and tag all of them with a project tag, e.g. `project-new-shoot`.
+2. Pick one photo to act as the homepage cover and **also** add the `portfolio-grid` tag to it.
+3. On that cover photo, open **Contextual Metadata** and set:
+   - `title`: Display title (e.g. `New Shoot`)
+   - `project_tag`: Gallery tag (e.g. `project-new-shoot`; optional if it matches `project-<slugified-title>`)
+   - `order`: Optional number to pin its position in the homepage grid
+   - `description`: Optional description
+
+### Adding a Video
+1. Upload the video thumbnail image to Cloudinary and tag it with `portfolio-grid`.
+2. On that thumbnail, open **Contextual Metadata** and set:
+   - `title`: Video title
+   - `vimeo`: Vimeo URL (e.g. `https://vimeo.com/754906899`) or numeric Vimeo ID
+   - `order`: Optional number to pin its position in the homepage grid
+
+### Ordering & Caching
+- Items with a numeric `order` contextual metadata field are sorted ascending first; remaining items preserve Cloudinary's default order (newest upload first).
+- This works for both the homepage grid (`portfolio-grid`) and individual project galleries (`project-*`).
+- Cloudinary caches `image/list/<tag>.json` on its CDN, so tag/metadata edits can take up to ~1 hour to appear live.
+
+See [CONTENT_GUIDE.md](./CONTENT_GUIDE.md) for the full step-by-step guide.

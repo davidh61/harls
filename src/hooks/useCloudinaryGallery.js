@@ -1,45 +1,44 @@
 import { useState, useEffect } from 'react';
+import {
+    CLOUDINARY_CLOUD_NAME,
+    buildCloudinaryUrl,
+    fetchCloudinaryTagList,
+    sortCloudinaryResources,
+} from '../utils/cloudinary';
 
-export const useCloudinaryGallery = (cloudName, tag) => {
-    const [images, setImages] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+export const useCloudinaryGallery = (tag, cloudName = CLOUDINARY_CLOUD_NAME) => {
+    const [state, setState] = useState({ tag: null, images: [], error: null });
 
     useEffect(() => {
         if (!tag) return;
 
-        const fetchImages = async () => {
-            try {
-                // Note: This requires the "Resource list" option to be enabled in Cloudinary
-                // Settings > Security > Restricted media types > Uncheck "Resource list"
-                const response = await fetch(`https://res.cloudinary.com/${cloudName}/image/list/${tag}.json`);
+        let cancelled = false;
 
-                if (!response.ok) {
-                    if (response.status === 404) {
-                        console.warn(`Cloudinary: No images found for tag '${tag}' or 'Resource list' not enabled.`);
-                    }
-                    throw new Error(`Failed to fetch images: ${response.statusText}`);
+        fetchCloudinaryTagList(tag, cloudName)
+            .then((resources) => {
+                if (!cancelled) {
+                    const sorted = sortCloudinaryResources(resources);
+                    const urls = sorted.map((resource) =>
+                        buildCloudinaryUrl(resource, 'f_auto,q_auto,w_1800', cloudName)
+                    );
+                    setState({ tag, images: urls, error: null });
                 }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    console.error('Cloudinary Gallery Error:', err);
+                    setState({ tag, images: [], error: err });
+                }
+            });
 
-                const data = await response.json();
-
-                // Sort by creation date if needed, or keep default order
-                // Cloudinary returns resources sorted by public_id by default usually
-                const urls = data.resources.map(resource =>
-                    `https://res.cloudinary.com/${cloudName}/image/upload/v${resource.version}/${resource.public_id}.${resource.format}`
-                );
-
-                setImages(urls);
-                setLoading(false);
-            } catch (err) {
-                console.error("Cloudinary Error:", err);
-                setError(err);
-                setLoading(false);
-            }
+        return () => {
+            cancelled = true;
         };
-
-        fetchImages();
     }, [cloudName, tag]);
+
+    const loading = Boolean(tag) && state.tag !== tag;
+    const images = state.tag === tag ? state.images : [];
+    const error = state.tag === tag ? state.error : null;
 
     return { images, loading, error };
 };
